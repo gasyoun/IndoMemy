@@ -1,11 +1,25 @@
 # Changelog
 
 ## [Unreleased]
+<!-- entries land in changelog_queue/ -- appended via tools/changelog_queue_consume.py, consumed by cut_release.py at release-cut (H3355); direct bullets here are hook-blocked -->
+
+## [0.1.3] - 2026-11-30
+# H7838 — волна-2 мем-ремейков: draft SM-021–028 + щит голосования (27-11-2026)
+- **H7838: волна-2 мем-ремейков «Страдающей Бхараты» — 8 draft-карт SM-021–028 + голосовой щит.**
+  По досье [meme-remakes-wave2-decisions_08-11-2026.md](https://github.com/gasyoun/IndoMemy/blob/main/review/meme-remakes-wave2-decisions_08-11-2026.md)
+  (PR#18): партия А — шаблонные ремейки (Drake-PD, Two Buttons, Expanding brain, Surprised Pikachu),
+  партия B — cognate-подсерия (снег↔snéha, огонь↔agníḥ, мать/брат/ночь↔mātṛ́/bhrā́tṛ/nakta, мёд↔mádhu/два↔dvā́).
+  Арт только PD/CC0 (Wikimedia/MET/Cleveland), мастера ≥1500 px, подписи = вердикты досье.
+  Щит: [review/meme-remakes-wave2_shield_27-11-2026.png](https://github.com/gasyoun/IndoMemy/blob/main/review/meme-remakes-wave2_shield_27-11-2026.png)
+  (формула recrop-8: PIL 4×2, id+подпись, durable-копия в review/); реестр фрагментов и замечания для MG —
+  [review/meme-remakes-wave2-production_27-11-2026.md](https://github.com/gasyoun/IndoMemy/blob/main/review/meme-remakes-wave2-production_27-11-2026.md);
+  реген-путь — `tools/gen_wave2_shield.py`. Красные линии: постинг запрещён (рулинг 27-09) — щит ждёт
+  MG-голосования; очередь волны-1 (16 approved / 0 posted) не перебивалась (`posted_at` пуст у всех).
+  Пул после волны: 16 approved / 9 draft / 0 posted.
 
 - **H5540: лист-переподтверждение 8 перекропов + переименование репо в IndoMemy.** Репо переименовано приказом MG 28-09 (старые URLs 301→новые, старые RAW 200 — проголосованные листы как архив не тронуты). Новый лист `review/indomemy-meme-recrop-8_28-09-2026_review.html` (SHEETS-entry `recrop`, мастер рядом с фрагментом, RAW на новый slug). Корпус подписей жанра (~20 дословных цитат @pophistory + 4 агентских варианта SM-020 на выбор MG): `review/medieval_suffering_caption_corpus_28-09-2026.md`. Пул мастеров с животными (5 позиций, размеры и лицензии проверены живьём): `review/indian-animals-masters_28-09-2026.md`. Рулинг «допуск на цитату» (SM-002 Б, 9 слов — дословная цитата MG вне лимита) зафиксирован в README.
 
 - **Голоса MG 28-09-2026 применены: партия 1 на фрагментах (6 approve / 1 reject) + партия 2 (5 approve / 5 reject).** Подписи по выбору MG: SM-002→Б, SM-013→В «Оба правы. Оба слоны», SM-015→Б «Новый стажёр и база данных», SM-017→В «Тестировщики выехали на прод», SM-018→В «Объявил курс. Все кивнули», SM-019→Б «Планёрка без права на возражение… почти». Перекроплены 8 фрагментов (SM-004/005/007/011/012/015/016/019, zero warns, глазная проверка); SM-007 правился дважды. К постингу готовы 8 карт (001, 002, 003, 006, 013, 014, 017, 018). Процессное правило из голоса (SM-016): будущие листы показывают мастер рядом с фрагментом — внесено в `tools/gen_pilot_sheet.py`, вариант А перезеркалён под реестр. Применение: `review/DECISIONS_APPLIED_BATCH1F_BATCH2_28-09-2026.md`.
-<!-- entries land in changelog_queue/ -- appended via tools/changelog_queue_consume.py, consumed by cut_release.py at release-cut (H3355); direct bullets here are hook-blocked -->
 
 ## [0.1.2] - 2026-09-27
 - **H5529 — партия 2 «Страдающей Бхараты»: 10 карт (SM-011…020, микс быт/повестка/субхашита 7/2/1), собранных сразу на фрагментах.** Мастера ≥1500 px только из open access (MET CC0 ×4, Cleveland CC0 ×1, Chester Beatty PD ×1, Wikimedia PD ×4); фрагменты нарезаны `tools/crop_fragment.py` без предупреждений; SM-012 — рисунок тоном Кесу Калана (вторичный формат жанра). Лист утверждения партии 2: `review/sufferingmahabharata-meme-batch2-10_27-09-2026_review.html` (хаб-копия в gasyoun.github.io/vote). Ноль постов — красная линия №3.
