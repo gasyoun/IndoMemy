@@ -40,9 +40,26 @@ def read_rows():
 LANCZOS = Image.Resampling.LANCZOS
 
 
+class CropFractionTooLarge(ValueError):
+    """The square cannot fit inside the master at the requested scale."""
+
+
 def parse_box(box):
     cx, cy, frac = (float(x) for x in box.split(","))
+    if frac > 1:
+        raise CropFractionTooLarge(f"fragment_box: frac={frac:g} больше 1; укажите долю не больше 1")
     return cx, cy, frac
+
+
+def check_fragment_fractions(rows, parser):
+    for row in rows:
+        try:
+            parse_box(row["fragment_box"])
+        except CropFractionTooLarge as exc:
+            parser.error(f"{row['id']}: {exc}")
+        except ValueError:
+            # Keep all other malformed-box handling where it was in the crop loop.
+            continue
 
 
 def crop_square(im, box, long_edge):
@@ -72,14 +89,13 @@ def main():
     args = ap.parse_args()
 
     rows = read_rows()
+    targets = [r for r in rows if (not args.id or r["id"] == args.id)
+               and (r.get("fragment_box") or "").strip()]
+    check_fragment_fractions(targets, ap)
     os.makedirs(OUTDIR, exist_ok=True)
     done, warns = [], []
-    for r in rows:
+    for r in targets:
         cid = r["id"]
-        if args.id and cid != args.id:
-            continue
-        if not (r.get("fragment_box") or "").strip():
-            continue
         master = os.path.join(REPO, r["file"])
         if not os.path.exists(master):
             warns.append(f"{cid}: нет мастера {r['file']}")
