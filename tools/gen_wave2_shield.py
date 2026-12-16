@@ -8,13 +8,16 @@
 
   python3 tools/gen_wave2_shield.py          # композиты + фрагменты + щит + doc
   python3 tools/gen_wave2_shield.py --no-shield   # только мастера/фрагменты
+python3 tools/gen_wave2_shield.py --font /path/to/installed-font.ttf
 
 Все источники — PD/CC0 (Wikimedia Commons; MET/Cleveland open access). Композиты
 (A1 Дрейк, A3 Expanding brain) собираются из кропов разных листов — производные
 файлы, мастера-первоисточники лежат рядом (sm2_*). Подписи — вердикты досье.
 """
 import argparse
+import io
 import os
+import unicodedata
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -25,6 +28,8 @@ REVIEW = os.path.join(REPO, "review")
 SHIELD = os.path.join(REVIEW, "meme-remakes-wave2_shield_27-11-2026.png")
 PRODDOC = os.path.join(REVIEW, "meme-remakes-wave2-production_27-11-2026.md")
 FONT = "/System/Library/Fonts/Supplemental/Arial Unicode.ttf"
+SHIELD_TITLE = ("«Страдающая Бхарата» — волна-2: 8 мем-ремейков, щит для MG-голосования "
+                "(рулинг 27-09: постинг запрещён до явного шага MG)")
 
 # (master_file, cx, cy, frac) — cx,cy в долях мастера, frac — доля меньшей стороны.
 # Порядок панелей A1: верх = «отвернулся», низ = «одобрил» (оба кропа — лист
@@ -141,20 +146,50 @@ def wrap(draw, text, font, max_w):
     return lines[:2]
 
 
-def build_shield(frag_by_id):
+def load_shield_fonts(font_path, required_text=None):
+    """Load one explicit local font and refuse characters it cannot render."""
+    path = os.path.expanduser(font_path)
+    hint = "Укажите --font PATH к установленному шрифту или --no-shield."
+    if not os.path.isfile(path):
+        raise ValueError(f"Файл шрифта щита не найден: {path}. {hint}")
+    try:
+        # Passing a path lets Pillow search other directories by basename.
+        # Read the explicit file once so an invalid file cannot silently fall back.
+        with open(path, "rb") as source:
+            data = source.read()
+        fonts = tuple(ImageFont.truetype(io.BytesIO(data), size) for size in (20, 17, 15))
+        # Shape single characters without context or an inserted dotted circle.
+        probe = ImageFont.truetype(io.BytesIO(data), 20, layout_engine=ImageFont.Layout.BASIC)
+    except OSError as exc:
+        raise ValueError(f"Не удалось открыть шрифт щита {path}: {exc}. {hint}") from exc
+    if required_text is None:
+        required_text = "\n".join([SHIELD_TITLE, *ORDER, *(CAPTIONS[cid] for cid in ORDER)])
+
+    def mask(char):
+        bitmap = probe.getmask(char, mode="L")
+        return bitmap.size, bytes(bitmap)
+
+    notdef = mask("\U0010FFFF")  # reserved noncharacter, rendered as the missing glyph
+    missing = [f"U+{ord(char):04X}" for char in sorted(set(required_text))
+               if not char.isspace() and unicodedata.category(char) != "Cf" and mask(char) == notdef]
+    if missing:
+        codes = ", ".join(missing[:8])
+        if len(missing) > 8:
+            codes += f", ещё {len(missing) - 8}"
+        raise ValueError(f"Шрифт щита {path} не содержит нужных символов ({codes}). {hint}")
+    return fonts
+
+
+def build_shield(frag_by_id, fonts=None):
+    f_head, f_id, f_cap = load_shield_fonts(FONT) if fonts is None else fonts
     cell, cols = 420, 4
     cap_h, head_h = 74, 46
     rows = 2
     W, H = cols * cell, head_h + rows * (cell + cap_h)
     sheet = Image.new("RGB", (W, H), "white")
     dr = ImageDraw.Draw(sheet)
-    f_head = ImageFont.truetype(FONT, 20)
-    f_id = ImageFont.truetype(FONT, 17)
-    f_cap = ImageFont.truetype(FONT, 15)
     dr.rectangle([0, 0, W, head_h], fill=(240, 236, 228))
-    dr.text((14, 12), "«Страдающая Бхарата» — волна-2: 8 мем-ремейков, щит для MG-голосования "
-                      "(рулинг 27-09: постинг запрещён до явного шага MG)",
-            fill="black", font=f_head)
+    dr.text((14, 12), SHIELD_TITLE, fill="black", font=f_head)
     for i, cid in enumerate(ORDER):
         x, y = (i % cols) * cell, head_h + (i // cols) * (cell + cap_h)
         t = Image.open(frag_by_id[cid]).convert("RGB")
@@ -258,7 +293,15 @@ def write_prod_doc():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-shield", action="store_true")
+    ap.add_argument("--font", metavar="PATH", default=FONT,
+                    help="путь к установленному файлу шрифта щита")
     args = ap.parse_args()
+    fonts = None
+    if not args.no_shield:
+        try:
+            fonts = load_shield_fonts(args.font)
+        except ValueError as exc:
+            ap.error(str(exc))
     os.makedirs(FRAG, exist_ok=True)
     os.makedirs(REVIEW, exist_ok=True)
 
@@ -279,9 +322,9 @@ def main():
         crop_fragment_single(cid, "images/" + master, box)
 
     write_prod_doc()
-    if not args.no_shield:
+    if fonts is not None:
         frag_by_id = {cid: os.path.join(FRAG, f"{cid}.jpg") for cid in ORDER}
-        build_shield(frag_by_id)
+        build_shield(frag_by_id, fonts)
 
 
 if __name__ == "__main__":
